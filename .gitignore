@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist/
+backend/staticfiles/
+.DS_Store
+.claude/settings.local.json
+.claude/
+LOOM-PLAN.md
