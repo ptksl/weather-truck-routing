@@ -11,7 +11,7 @@ A React + Django app that helps a truck driver pick the safest route. It compare
 - You enter origin, destination, departure time and load weight.
 - It gets 3 route options from OSRM.
 - It places a weather checkpoint every 10, 25 or 50 miles (your choice) and computes the truck's ETA at each one.
-- It reads the hourly forecast (Open-Meteo) for that place at that ETA: wind, rain and snow.
+- It reads the hourly forecast (Open-Meteo, or MET Norway as a fallback) for that place at that ETA: wind, rain and snow.
 - It classifies each checkpoint as Low, Moderate, High, Severe or No Travel using the risk table and the load rules.
 - It ranks the routes: fewest No Travel miles, then fewest Severe miles, then fewest High miles, then lowest average risk, then shortest time.
 - The map shows all routes, checkpoints (hover for ETA, readings and risk), route summary labels, and the selected route colored by risk.
@@ -62,7 +62,7 @@ frontend/ (React + TypeScript + Leaflet)         backend/ (Django + DRF)
   TripMap  ─┤                                     routing/services/
   ForecastControl                                   planner.py    routes → checkpoints → forecast → risk → ranking
   RiskHeatLayer (canvas)                            routes.py     OSRM + extra "via" routes + truck speed cap
-                                                    weather.py    Open-Meteo, many points per request
+                                                    weather.py    Open-Meteo, MET Norway fallback
                                                     risk.py       the risk table and load rules
                                                     geocoding.py  Nominatim, or "lat, lon"
                                                     http.py       retries + response cache
@@ -78,6 +78,7 @@ The frontend asks for the plan first, so routes show quickly, then loads the hea
 ## Decisions and trade-offs
 
 - **Free APIs, no keys.** OSRM, Open-Meteo and Nominatim are free and need no signup, so reviewers can run it as is. Their URLs are env vars, so you can point them at self-hosted or paid instances.
+- **Weather fallback.** Open-Meteo limits free use per IP, and cloud hosts share IPs. When it answers 429, the server switches to MET Norway's forecast for two minutes. That source is one request per point, so it is slower (about 10 s for a long trip).
 - **Three routes.** OSRM often returns only one or two alternatives. When that happens the backend asks for routes forced through a point left and right of the direct line. This gives real alternative corridors. Detours more than 1.5x the fastest route, and near-duplicates, are skipped.
 - **Truck timing.** OSRM's driving profile is for cars, so each road segment is capped at 65 mph (configurable). ETAs don't include rest breaks or hours-of-service limits yet.
 - **Weather at ETA.** Each checkpoint uses the forecast hour nearest to the truck's arrival there. Rain includes convective showers. Wind is sustained 10 m wind speed, not gusts.

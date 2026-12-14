@@ -23,6 +23,10 @@ class UpstreamError(Exception):
         self.payload = payload or {}
 
 
+class RateLimited(UpstreamError):
+    """The provider answered 429."""
+
+
 def _session() -> requests.Session:
     s = requests.Session()
     # Short retries only: a rate-limited provider should give the user a clear error, not a long hang.
@@ -49,7 +53,8 @@ def get_json(url: str, params: dict | None = None, ttl: int = 1800):
         log.warning("upstream request failed: %s %s", url, exc)
         raise UpstreamError(f"Could not reach {url.split('/')[2]}") from exc
     if resp.status_code == 429:
-        raise UpstreamError(f"{url.split('/')[2]} rate limit reached, please wait a minute and retry")
+        log.warning("upstream %s rate limited: %s", url, resp.text[:200])
+        raise RateLimited(f"{url.split('/')[2]} rate limit reached, please wait a minute and retry")
     if resp.status_code >= 400:
         log.warning("upstream %s returned %s: %s", url, resp.status_code, resp.text[:300])
         try:

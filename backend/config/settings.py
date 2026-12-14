@@ -78,7 +78,10 @@ NOMINATIM_URL = os.environ.get("NOMINATIM_URL", "https://nominatim.openstreetmap
 OPEN_METEO_URL = os.environ.get("OPEN_METEO_URL", "https://api.open-meteo.com")
 # Optional paid key (use OPEN_METEO_URL=https://customer-api.open-meteo.com with it) for higher limits.
 OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
-HTTP_USER_AGENT = os.environ.get("HTTP_USER_AGENT", "weather-aware-truck-routing/1.0 (demo)")
+# MET Norway (the fallback forecast source) asks for a User-Agent that identifies the app.
+HTTP_USER_AGENT = os.environ.get(
+    "HTTP_USER_AGENT", "weather-aware-truck-routing/1.0 (+https://github.com/ptksl/weather-truck-routing)")
+MET_NORWAY_URL = os.environ.get("MET_NORWAY_URL", "https://api.met.no")
 HTTP_TIMEOUT_SECONDS = float(os.environ.get("HTTP_TIMEOUT_SECONDS", "20"))
 
 # Trucks are slower than the car profile OSRM uses: cap every road segment at this speed.
