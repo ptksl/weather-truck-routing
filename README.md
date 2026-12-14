@@ -2,7 +2,7 @@
 
 A React + Django app that helps a truck driver pick the safest route. It compares three routes, checks the forecast at the time the truck reaches each checkpoint, scores the risk with the given weather and load rules, and recommends a route.
 
-**Live app:** _LIVE_URL_
+**Live app:** https://weather-truck-routing-h08a.onrender.com
 
 ![Screenshot](docs/screenshot.jpg)
 
